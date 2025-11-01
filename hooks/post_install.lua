@@ -1,45 +1,62 @@
--- hooks/post_install.lua
--- Performs additional setup after installation
--- Documentation: https://mise.jdx.dev/tool-plugin-development.html#postinstall-hook
-
 function PLUGIN:PostInstall(ctx)
     local sdkInfo = ctx.sdkInfo[PLUGIN.name]
     local path = sdkInfo.path
     local version = sdkInfo.version
 
-    -- unixODBC requires building from source using autotools
-    -- Use temporary prefix to avoid source/destination conflicts during make install
-    local temp_prefix = "/tmp/unixodbc-install-" .. version .. "-" .. os.time()
-
     print("Building unixODBC " .. version .. "...")
+    print("Installation directory: " .. path)
 
-    -- Build unixODBC using the same approach as Homebrew
-    local build_cmd = string.format(
-        "cd %s && ./configure --disable-debug --disable-dependency-tracking --prefix=%s --enable-gui=no && make && make install",
+    local handle = io.popen("nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4")
+    local ncpu = handle and handle:read("*a") or ""
+    if handle then
+        handle:close()
+    end
+    ncpu = (ncpu:gsub("%s+", ""))
+    if ncpu == "" then
+        ncpu = "4"
+    end
+    print("Using " .. ncpu .. " parallel jobs for compilation")
+
+    local configure_cmd = string.format(
+        "cd %q && ./configure --disable-debug --disable-dependency-tracking --prefix=%q --enable-gui=no --enable-static",
         path,
-        temp_prefix
+        path
     )
-
-    local build_result = os.execute(build_cmd)
-    if build_result ~= 0 then
-        error("Build failed for unixODBC " .. version)
+    local result = os.execute(configure_cmd)
+    if result ~= 0 then
+        error(
+            "Configuration failed for unixODBC "
+                .. version
+                .. ". Check that build dependencies (gcc, make) are installed."
+        )
     end
 
-    -- Move built files to final installation location
-    print("Installing unixODBC " .. version .. "...")
-    local copy_result = os.execute("cp -r " .. temp_prefix .. "/* " .. path .. "/")
-    if copy_result ~= 0 then
-        error("Failed to copy built files to installation directory")
+    local make_cmd = string.format("cd %q && make -j%s", path, ncpu)
+    result = os.execute(make_cmd)
+    if result ~= 0 then
+        error("Compilation failed for unixODBC " .. version)
     end
 
-    -- Clean up temporary installation
-    os.execute("rm -rf " .. temp_prefix)
+    -- Use DESTDIR to avoid installing over source files
+    local staging_dir = path .. "/staging"
+    local install_cmd = string.format("cd %q && make install DESTDIR=%q", path, staging_dir)
+    result = os.execute(install_cmd)
+    if result ~= 0 then
+        error("Installation failed for unixODBC " .. version)
+    end
 
-    -- Verify installation works (same test as Homebrew)
-    local verify_result = os.execute(path .. "/bin/odbcinst -j > /dev/null 2>&1")
+    -- Copy from staging to final location
+    local copy_cmd = string.format("cd %q && cp -r %q/* . && rm -rf %q", path, staging_dir .. path, staging_dir)
+    result = os.execute(copy_cmd)
+    if result ~= 0 then
+        error("Failed to copy installed files to final location for unixODBC " .. version)
+    end
+
+    local verify_cmd = string.format("%q/bin/odbcinst -j > /dev/null 2>&1", path)
+    local verify_result = os.execute(verify_cmd)
     if verify_result ~= 0 then
-        error("unixODBC installation verification failed")
+        error("Installation verification failed. odbcinst is not working correctly.")
     end
 
-    print("unixODBC " .. version .. " installed successfully!")
+    print("✓ unixODBC " .. version .. " installed successfully!")
 end

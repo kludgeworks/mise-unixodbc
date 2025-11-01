@@ -13,8 +13,6 @@ import pytest
 
 def test_database_connection():
     """Test unixODBC functionality with actual SQLite database round-trip"""
-    print("\n2. Testing unixODBC database functionality:")
-    
 
     sqlite_connection_string= "DRIVER={SQLite};Database=:memory:"
     
