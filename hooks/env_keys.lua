@@ -9,78 +9,42 @@ function PLUGIN:EnvKeys(ctx)
     -- ctx.sdkInfo[PLUGIN.name] - SDK information
 
     local mainPath = ctx.path
-    -- local sdkInfo = ctx.sdkInfo[PLUGIN.name]
-    -- local version = sdkInfo.version
 
-    -- Basic configuration (minimum required for most tools)
-    -- This adds the bin directory to PATH so the tool can be executed
-    return {
+    -- unixODBC requires comprehensive environment setup for ODBC functionality
+    local env_vars = {
+        -- unixODBC home directory
         {
-            key = "PATH",
-            value = mainPath .. "/bin",
-        },
-    }
-
-    -- Example: Tool-specific environment variables
-    --[[
-    return {
-        {
-            key = "<TOOL>_HOME",
+            key = "UNIXODBC_HOME",
             value = mainPath,
         },
+        -- Add binaries to PATH (odbcinst, isql, etc.)
         {
             key = "PATH",
             value = mainPath .. "/bin",
         },
-        -- Multiple PATH entries are automatically merged
-        {
-            key = "PATH",
-            value = mainPath .. "/scripts",
-        },
-    }
-    --]]
-
-    -- Example: Library paths for compiled tools
-    --[[
-    return {
-        {
-            key = "PATH",
-            value = mainPath .. "/bin",
-        },
-        {
-            key = "LD_LIBRARY_PATH",
-            value = mainPath .. "/lib",
-        },
+        -- PKG_CONFIG_PATH for development libraries
         {
             key = "PKG_CONFIG_PATH",
             value = mainPath .. "/lib/pkgconfig",
         },
     }
-    --]]
-
-    -- Example: Platform-specific configuration
-    --[[
-    local env_vars = {
-        {
-            key = "PATH",
-            value = mainPath .. "/bin",
-        },
-    }
 
     -- RUNTIME object is provided by mise/vfox
+    -- Add platform-specific library paths
     if RUNTIME.osType == "Darwin" then
+        -- macOS uses DYLD_LIBRARY_PATH
         table.insert(env_vars, {
             key = "DYLD_LIBRARY_PATH",
             value = mainPath .. "/lib",
         })
     elseif RUNTIME.osType == "Linux" then
+        -- Linux uses LD_LIBRARY_PATH
         table.insert(env_vars, {
             key = "LD_LIBRARY_PATH",
             value = mainPath .. "/lib",
         })
     end
-    -- Windows doesn't use these library path variables
+    -- Windows doesn't typically use these library path variables for ODBC
 
     return env_vars
-    --]]
 end

@@ -2,17 +2,32 @@
 #MISE description="Run plugin tests - install and execute tool"
 set -euo pipefail
 
-mise plugin link --force <TOOL> .
+mise plugin link --force unixodbc .
 mise cache clear
-mise install <TOOL>@1.0.0
+mise install unixodbc@2.3.14
 
-# Capture and display the output while also verifying it
-output=$(mise exec "<TOOL>@1.0.0" -- "<TOOL>" --version)
-echo "<TOOL> output: $output"
+# Test odbcinst -j command
+echo "Testing unixODBC installation..."
+output=$(mise exec "unixodbc@2.3.14" -- odbcinst -j)
+echo "odbcinst -j output:"
+echo "$output"
 
-if echo "$output" | grep -q '<TOOL>@1.0.0'; then
-    echo "✓ Tests passed"
+# Verify that odbcinst -j produces expected output
+if echo "$output" | grep -q "unixODBC"; then
+    echo "✓ Tests passed - odbcinst working correctly"
 else
-    echo "✗ Test failed: expected version <TOOL>@1.0.0"
+    echo "✗ Test failed: odbcinst -j did not produce expected output"
     exit 1
 fi
+
+# Test that isql is available (another key unixODBC tool)
+echo "Testing isql availability..."
+isql_check=$(mise exec "unixodbc@2.3.14" -- which isql 2>/dev/null || echo "not found")
+if [[ "$isql_check" != "not found" ]]; then
+    echo "✓ isql binary is available"
+else
+    echo "✗ isql binary not found"
+    exit 1
+fi
+
+echo "✓ All unixODBC tests passed"

@@ -13,6 +13,7 @@ read_globals = {
     "require",
     "http",
     "json",
+    "RUNTIME",
 
     -- Standard Lua globals
     "os",

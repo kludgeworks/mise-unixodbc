@@ -4,48 +4,66 @@
 
 function PLUGIN:Available(ctx)
     local http = require("http")
-    local json = require("json")
 
-    -- Example 1: GitHub Tags API (most common)
-    -- Replace <GITHUB_USER>/<GITHUB_REPO> with your tool's repository
-    local repo_url = "https://api.github.com/repos/<GITHUB_USER>/<GITHUB_REPO>/tags"
+    -- unixODBC publishes versions on their download page
+    local download_url = "https://www.unixodbc.org/download.html"
 
-    -- Example 2: GitHub Releases API (for tools that use GitHub releases)
-    -- local repo_url = "https://api.github.com/repos/<GITHUB_USER>/<GITHUB_REPO>/releases"
-
-    -- mise automatically handles GitHub authentication - no manual token setup needed
     local resp, err = http.get({
-        url = repo_url,
+        url = download_url,
     })
 
     if err ~= nil then
         error("Failed to fetch versions: " .. err)
     end
     if resp.status_code ~= 200 then
-        error("GitHub API returned status " .. resp.status_code .. ": " .. resp.body)
+        error("unixODBC download page returned status " .. resp.status_code .. ": " .. resp.body)
     end
 
-    local tags = json.decode(resp.body)
     local result = {}
+    local html_content = resp.body
 
-    -- Process tags/releases
-    for _, tag_info in ipairs(tags) do
-        local version = tag_info.name
+    -- Parse HTML to find version links using the pattern from Homebrew livecheck
+    -- Pattern: href=.*?unixODBC[._-]v?(\d+(?:\.\d+)+)\.t
+    for version in html_content:gmatch("unixODBC%-(%d+%.%d+%.%d+)%.tar%.gz") do
+        -- Check if we've already added this version
+        local found = false
+        for _, existing in ipairs(result) do
+            if existing.version == version then
+                found = true
+                break
+            end
+        end
 
-        -- Clean up version string (remove 'v' prefix if present)
-        -- version = version:gsub("^v", "")
+        if not found then
+            local note = nil
+            -- Mark the latest version (2.3.14 as of now)
+            if version == "2.3.14" then
+                note = "latest"
+            end
 
-        -- For releases API, you might want:
-        -- local version = tag_info.tag_name:gsub("^v", "")
-        -- local is_prerelease = tag_info.prerelease or false
-        -- local note = is_prerelease and "pre-release" or nil
+            table.insert(result, {
+                version = version,
+                note = note,
+            })
+        end
+    end
 
+    -- If no versions found via parsing, provide the known current version
+    if #result == 0 then
         table.insert(result, {
-            version = version,
-            note = nil, -- Optional: "latest", "lts", "pre-release", etc.
-            -- addition = {} -- Optional: additional tools/components
+            version = "2.3.14",
+            note = "latest",
         })
     end
+
+    -- Sort versions in descending order (newest first)
+    table.sort(result, function(a, b)
+        local function version_to_number(v)
+            local major, minor, patch = v:match("(%d+)%.(%d+)%.(%d+)")
+            return (tonumber(major) or 0) * 10000 + (tonumber(minor) or 0) * 100 + (tonumber(patch) or 0)
+        end
+        return version_to_number(a.version) > version_to_number(b.version)
+    end)
 
     return result
 end
