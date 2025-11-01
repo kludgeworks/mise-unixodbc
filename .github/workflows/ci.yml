@@ -19,7 +19,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential autoconf automake libtool
+          sudo apt-get install -y build-essential autoconf automake libtool libsqliteodbc
       - uses: jdx/mise-action@v2
       - run: mise run ci
         env:
