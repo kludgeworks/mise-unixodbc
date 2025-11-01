@@ -2,23 +2,14 @@ amends "package://github.com/jdx/hk/releases/download/v1.2.0/hk@1.2.0#/Config.pk
 import "package://github.com/jdx/hk/releases/download/v1.2.0/hk@1.2.0#/Builtins.pkl"
 
 local linters = new Mapping<String, Step> {
+    // Use built-in linters where possible, custom for luacheck
+    ["actionlint"] = Builtins.actionlint
+    ["stylua"] = Builtins.stylua
+    ["ruff"] = Builtins.ruff
+    ["shellcheck"] = Builtins.shellcheck
     ["luacheck"] {
         glob = "**/*.lua"
         check = "luarocks install luacheck --local || true && ~/.luarocks/bin/luacheck {{files}}"
-    }
-    ["stylua"] {
-        glob = "**/*.lua"
-        check = "stylua --check {{files}}"
-        fix = "stylua {{files}}"
-    }
-    ["actionlint"] {
-        glob = ".github/workflows/*.{yml,yaml}"
-        check = "actionlint {{files}}"
-    }
-    ["ruff"] {
-        glob = "**/*.py"
-        check = "mise exec -- ruff check {{files}}"
-        fix = "mise exec -- ruff check --fix {{files}}"
     }
 }
 
