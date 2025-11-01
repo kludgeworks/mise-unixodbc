@@ -15,6 +15,11 @@ local linters = new Mapping<String, Step> {
         glob = ".github/workflows/*.{yml,yaml}"
         check = "actionlint {{files}}"
     }
+    ["ruff"] {
+        glob = "**/*.py"
+        check = "mise exec -- ruff check {{files}}"
+        fix = "mise exec -- ruff check --fix {{files}}"
+    }
 }
 
 hooks {

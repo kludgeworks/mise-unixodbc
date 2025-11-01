@@ -6,7 +6,12 @@ actionlint = "latest"
 hk = "latest"
 lua = "5.4"
 pkl = "latest"
+python = "latest"
+ruff = "latest"
+shellcheck = "latest"
+sqlite = "latest"
 stylua = "latest"
+uv = "latest"
 
 [tasks.format]
 description = "Format Lua scripts"
@@ -18,4 +23,4 @@ run = "hk check"
 
 [tasks.ci]
 description = "Run all CI checks"
-depends = ["lint", "test"]
+depends = ["lint", "test:*"]

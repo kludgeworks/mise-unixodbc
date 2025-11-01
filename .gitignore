@@ -17,3 +17,8 @@ Thumbs.db
 
 # Logs
 *.log
+
+# python
+.ruff_cache
+__pycache__
+.pytest_cache

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Run plugin tests - install and execute tool"
+#MISE description="Verify unixODBC installation and core binaries"
 set -euo pipefail
 
 mise plugin link --force unixodbc .
