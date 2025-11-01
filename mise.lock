@@ -1,0 +1,69 @@
+[[tools.actionlint]]
+version = "1.7.8"
+backend = "aqua:rhysd/actionlint"
+
+[tools.actionlint.platforms.macos-arm64]
+checksum = "sha256:ffb1f6c429a51dc9f37af9d11f96c16bd52f54b713bf7f8bd92f7fce9fd4284a"
+size = 2056182
+url = "https://github.com/rhysd/actionlint/releases/download/v1.7.8/actionlint_1.7.8_darwin_arm64.tar.gz"
+
+[[tools.hk]]
+version = "1.20.0"
+backend = "aqua:jdx/hk"
+
+[tools.hk.platforms.macos-arm64]
+checksum = "sha256:dc7a4a44af30774162a3f13be16acf641ab85e537c685987b4ef99db273935eb"
+size = 6228868
+url = "https://github.com/jdx/hk/releases/download/v1.20.0/hk-aarch64-apple-darwin.tar.gz"
+
+[[tools.lua]]
+version = "5.4.8"
+backend = "asdf:lua"
+
+[[tools.pkl]]
+version = "0.29.1"
+backend = "aqua:apple/pkl"
+
+[tools.pkl.platforms.macos-arm64]
+checksum = "sha256:75ca92e3eee7746e22b0f8a55bf1ee5c3ea0a78eec14586cd5618a9195707d5c"
+size = 104874656
+url = "https://github.com/apple/pkl/releases/download/0.29.1/pkl-macos-aarch64"
+
+[[tools.python]]
+version = "3.14.0"
+backend = "core:python"
+
+[[tools.ruff]]
+version = "0.14.3"
+backend = "aqua:astral-sh/ruff"
+
+[tools.ruff.platforms.macos-arm64]
+checksum = "sha256:fc4c2c153656bc4082fb6c928fbd6867d5eb932240b663b329365f3f1821fc82"
+size = 11953314
+url = "https://github.com/astral-sh/ruff/releases/download/0.14.3/ruff-aarch64-apple-darwin.tar.gz"
+
+[[tools.shellcheck]]
+version = "0.11.0"
+backend = "aqua:koalaman/shellcheck"
+
+[tools.shellcheck.platforms.macos-arm64]
+checksum = "sha256:56affdd8de5527894dca6dc3d7e0a99a873b0f004d7aabc30ae407d3f48b0a79"
+size = 7245972
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.darwin.aarch64.tar.xz"
+
+[[tools.sqlite]]
+version = "3.50.4"
+backend = "asdf:sqlite"
+
+[[tools.stylua]]
+version = "2.3.0"
+backend = "aqua:JohnnyMorganz/StyLua"
+
+[tools.stylua.platforms.macos-arm64]
+checksum = "sha256:5c037da91602317ee88846ef8ef001fdbb5c4dd9cf60e27318f67c6ae2c6b898"
+size = 3069000
+url = "https://github.com/JohnnyMorganz/StyLua/releases/download/v2.3.0/stylua-macos-aarch64.zip"
+
+[[tools.uv]]
+version = "0.9.7"
+backend = "asdf:uv"
